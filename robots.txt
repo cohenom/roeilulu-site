@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://roeilulu.co.il/sitemap.xml
