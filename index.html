@@ -211,7 +211,7 @@ bdi.num{unicode-bidi:isolate;direction:ltr;font-variant-numeric:tabular-nums}
 
 /* ======================================================= 5 · MIRROR == */
 #mirror .sc-stage{background:radial-gradient(70% 70% at 50% 50%,#1E1712 0%,#0B0907 70%)}
-.glass{position:absolute;left:50%;top:50%;width:var(--D,2000px);height:var(--D,2000px);margin:calc(var(--D,2000px) / -2) 0 0 calc(var(--D,2000px) / -2);border-radius:50%;overflow:hidden;z-index:1;will-change:transform;transform:scale(.2)}
+.glass{position:absolute;left:50%;top:50%;width:var(--D,2000px);height:var(--D,2000px);margin:calc(var(--D,2000px) / -2) 0 0 calc(var(--D,2000px) / -2);border-radius:50%;overflow:hidden;z-index:1;will-change:transform;transform:scale(.2);-webkit-mask-image:-webkit-radial-gradient(white,black);isolation:isolate}
 .collage{position:absolute;left:50%;top:50%;width:calc(100vw + 48px);height:calc(100svh + 48px);margin:calc(-50svh - 24px) 0 0 calc(-50vw - 24px);display:grid;grid-template-columns:1fr 1fr 1.35fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:8px;background:#0B0907;
   will-change:transform}
 .collage figure{margin:0;position:relative;overflow:hidden;background:#1a140f}
@@ -593,12 +593,13 @@ bdi.num{unicode-bidi:isolate;direction:ltr;font-variant-numeric:tabular-nums}
   var last = '';
   function frame() {
     mx += (tx - mx) * 0.08; my += (ty - my) * 0.08;
-    var key = mx.toFixed(3) + my.toFixed(3) + mirror.style.getPropertyValue('--sc-p') + innerWidth + 'x' + innerHeight;
+    var mr = mirror.getBoundingClientRect();
+    var near = mr.top < innerHeight * 2 && mr.bottom > -innerHeight;
+    var key = (near ? 'n' : 'f') + mx.toFixed(3) + my.toFixed(3) + mirror.style.getPropertyValue('--sc-p') + innerWidth + 'x' + innerHeight;
     if (key !== last) {
       last = key;
       loft.style.setProperty('--mx', mx.toFixed(4));
-      var mr = mirror.getBoundingClientRect();
-      if (mr.top < innerHeight * 2 && mr.bottom > -innerHeight) drawMirror();
+      if (near) drawMirror();
     }
     requestAnimationFrame(frame);
   }
