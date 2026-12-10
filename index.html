@@ -217,6 +217,7 @@ bdi.num{unicode-bidi:isolate;direction:ltr;font-variant-numeric:tabular-nums}
 .collage figure{margin:0;position:relative;overflow:hidden;background:#1a140f}
 .collage img{width:100%;height:100%;object-fit:cover}
 .collage .c{grid-column:3;grid-row:1 / span 2}
+.collage .c img{position:relative;height:150%;top:6%}
 .collage figcaption{position:absolute;bottom:12px;right:12px;font:400 1.35rem/1 var(--hand);color:#fff;background:rgba(11,9,7,.6);padding:5px 11px 7px;border-radius:7px;opacity:var(--lab,0);will-change:opacity}
 .rim{position:absolute;left:50%;top:50%;width:1024px;height:auto;aspect-ratio:1;margin:-512px 0 0 -512px;z-index:2;max-width:none;pointer-events:none;will-change:transform,opacity;opacity:var(--rimo,1)}
 .mirror-say{position:absolute;right:var(--sc-gutter);bottom:clamp(2rem,8vh,5rem);z-index:4;max-width:min(36rem,84vw);background:rgba(15,11,8,.82);padding:1.6rem 1.8rem 1.8rem;border-radius:18px}
@@ -226,7 +227,6 @@ bdi.num{unicode-bidi:isolate;direction:ltr;font-variant-numeric:tabular-nums}
 @media (max-width:860px){
   .collage{grid-template-columns:1fr 1.3fr 1fr;grid-template-rows:1fr 1fr 1fr}
   .collage .c{grid-column:2;grid-row:1 / span 3}
-  .collage .c img{object-position:50% 22%}
   .collage .m-hide{display:none}
   .mirror-say{left:var(--sc-gutter);right:var(--sc-gutter);padding:1.3rem 1.3rem 1.4rem}
 }
@@ -586,7 +586,7 @@ bdi.num{unicode-bidi:isolate;direction:ltr;font-variant-numeric:tabular-nums}
     var z0 = vw < 860 ? 1.1 : 1.22, z = z0 - (z0 - 1) * e;
     glass.style.transform = 'scale(' + s.toFixed(5) + ')';
     collage.style.transform = 'scale(' + (z / s).toFixed(5) + ') translate3d(' + (-mx * 22 / z).toFixed(2) + 'px,' + (-my * 14 / z).toFixed(2) + 'px,0)';
-    rim.style.transform = 'translate3d(' + (mx * 6).toFixed(2) + 'px,' + (my * 4).toFixed(2) + 'px,0) scale(' + (r * 4.01 / 1024).toFixed(5) + ')';
+    rim.style.transform = 'translate3d(' + (mx * 6).toFixed(2) + 'px,' + (my * 4).toFixed(2) + 'px,0) scale(' + (r * 2.3 / 1024).toFixed(5) + ')';
     mstage.style.setProperty('--rimo', (1 - smooth(0.7, 1, e)).toFixed(3));
     mstage.style.setProperty('--lab', smooth(0.62, 0.72, reduce ? 1 : p).toFixed(3));
   }
