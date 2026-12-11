@@ -1,10 +1,13 @@
 # Roei Lulu: hair and makeup site (demo)
 
-Hebrew RTL scroll site for Roei Lulu's Haifa loft salon. Static HTML, no build step.
+Design demo, not the official site. Hebrew RTL scroll site, live at https://cohenom.github.io/roeilulu-site/
 
-- `index.html`: the page (scroll-craft engine: `scrollcraft.js`, `scrollcraft.css`)
-- `assets/`: web images. `assets/hd/` holds his Instagram work upscaled 4x with Real-ESRGAN
-- `src-art/`: generated source art (OpenAI Images, gpt-image-2) and its prompt preamble
-- `BRIEF.md`: research, journey and design decisions
+- `src/`: edit here (`page.html`, `sections/`, `style.css`, `page.js`)
+- `builder/`: Rust builder, standard library only. Writes `index.html`
+- `scrollcraft.js`, `scrollcraft.css`: scroll engine, used as is
 
-Run locally: `python3 -m http.server 8791` and open http://127.0.0.1:8791/
+```
+cd builder
+cargo run -r            # build
+cargo run -r -- serve   # build, then preview on http://127.0.0.1:8791/
+```

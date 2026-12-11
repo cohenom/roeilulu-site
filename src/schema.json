@@ -1,0 +1,34 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {"@type": "Person", "@id": "https://roeilulu.co.il/#roei", "name": "רועי לולו", "alternateName": "Roei Lulu",
+     "jobTitle": "מעצב שיער ומאפר", "image": "https://roeilulu.co.il/assets/roei.webp",
+     "sameAs": ["https://www.instagram.com/roeilulu_hair_makeup/", "https://www.facebook.com/roeilulu", "https://www.youtube.com/@roeilulu"]},
+    {"@type": "HairSalon", "@id": "https://roeilulu.co.il/#haifa", "name": "רועי לולו · שיער ואיפור, חיפה",
+     "url": "https://roeilulu.co.il/", "image": "https://roeilulu.co.il/assets/loft.webp", "telephone": "+972-4-820-0200",
+     "foundingDate": "2004", "founder": {"@id": "https://roeilulu.co.il/#roei"},
+     "address": {"@type": "PostalAddress", "streetAddress": "שדרות מוריה 105", "addressLocality": "חיפה", "postalCode": "3461632", "addressCountry": "IL"},
+     "areaServed": ["חיפה", "הכרמל", "הקריות", "צפון"],
+     "sameAs": ["https://www.instagram.com/roeilulu_hair_makeup/", "https://www.facebook.com/roeilulu"],
+     "hasOfferCatalog": {"@type": "OfferCatalog", "name": "שיער ואיפור", "itemListElement": [
+       {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "גוונים בטכניקת גווני רוח"}},
+       {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "צבע לשיער"}},
+       {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "תספורת"}},
+       {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "עיצוב שיער ופן"}},
+       {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "תוספות שיער ופתרונות לשיער דליל"}},
+       {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "איפור ערב"}},
+       {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "שיער ואיפור כלה"}}
+     ]}},
+    {"@type": "HairSalon", "@id": "https://roeilulu.co.il/#telaviv", "name": "רועי לולו · שיער ואיפור, תל אביב",
+     "url": "https://roeilulu.co.il/", "telephone": "+972-54-560-4010", "founder": {"@id": "https://roeilulu.co.il/#roei"},
+     "address": {"@type": "PostalAddress", "streetAddress": "ירמיהו 33", "addressLocality": "תל אביב-יפו", "addressCountry": "IL"},
+     "description": "בתיאום מראש בלבד"},
+    {"@type": "FAQPage", "mainEntity": [
+      {"@type": "Question", "name": "איך קובעים תור אצל רועי לולו?", "acceptedAnswer": {"@type": "Answer", "text": "בטלפון. סלון חיפה: 04-8200200. תל אביב, בתיאום מראש: 054-5604010."}},
+      {"@type": "Question", "name": "איפה הסלון בחיפה?", "acceptedAnswer": {"@type": "Answer", "text": "שדרות מוריה 105, ליד כיכר ספיר. באותו מקום מאז 2004."}},
+      {"@type": "Question", "name": "יש סניף בתל אביב?", "acceptedAnswer": {"@type": "Answer", "text": "כן, ברחוב ירמיהו 33, בתיאום מראש בלבד."}},
+      {"@type": "Question", "name": "מה זה גווני רוח?", "acceptedAnswer": {"@type": "Answer", "text": "טכניקת גוונים שרועי פיתח בעצמו ומלמד מעצבי שיער ברחבי הארץ."}},
+      {"@type": "Question", "name": "יש פתרון לשיער דליל?", "acceptedAnswer": {"@type": "Answer", "text": "כן. תוספות שיער ופתרונות לשיער דליל הם חלק קבוע מהעבודה בסלון."}}
+    ]}
+  ]
+}
