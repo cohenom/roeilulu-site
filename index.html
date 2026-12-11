@@ -113,7 +113,7 @@ bdi.num{unicode-bidi:isolate;direction:ltr;font-variant-numeric:tabular-nums}
 
 /* =========================================================== 1 · LOFT == */
 #loft .sc-stage{background:#0f0c09}
-.sc-grain{will-change:transform}
+.sc-grain{will-change:transform;overflow:hidden}
 .tool{will-change:opacity}
 .plane{position:absolute;pointer-events:none;max-width:none;will-change:transform}
 .p-loft{inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;
@@ -123,8 +123,8 @@ bdi.num{unicode-bidi:isolate;direction:ltr;font-variant-numeric:tabular-nums}
   linear-gradient(to top,rgba(12,9,7,.92) 0%,rgba(12,9,7,.55) 26%,transparent 52%),
   linear-gradient(to left,rgba(12,9,7,.55),transparent 55%)}
 .p-bulbs{width:min(34vw,560px);top:-9vh;right:21vw;
-  transform:translate3d(calc(var(--mx,0) * 18px),calc(var(--sc-p) * -42vh),0);
-  filter:drop-shadow(0 30px 40px rgba(0,0,0,.45))}
+  transform:translate3d(calc(var(--mx,0) * 18px),calc(var(--sc-p) * -42vh),0)}
+.p-bulbs img{display:block;width:100%;height:auto;max-width:none;filter:drop-shadow(0 30px 40px rgba(0,0,0,.45))}
 .p-leaves{width:112vw;top:-3vh;right:-6vw;
   transform:translate3d(calc(var(--mx,0) * 30px),calc(var(--sc-p) * -70vh),0) scale(calc(1 + var(--sc-p) * .3));transform-origin:50% 0}
 .namebox{position:absolute;right:var(--sc-gutter);top:25vh;z-index:2;margin:0;
@@ -211,7 +211,7 @@ bdi.num{unicode-bidi:isolate;direction:ltr;font-variant-numeric:tabular-nums}
 
 /* ======================================================= 5 · MIRROR == */
 #mirror .sc-stage{background:radial-gradient(70% 70% at 50% 50%,#1E1712 0%,#0B0907 70%)}
-.glass{position:absolute;left:50%;top:50%;width:var(--D,2000px);height:var(--D,2000px);margin:calc(var(--D,2000px) / -2) 0 0 calc(var(--D,2000px) / -2);border-radius:50%;overflow:hidden;z-index:1;will-change:transform;transform:scale(.2);-webkit-mask-image:-webkit-radial-gradient(white,black);isolation:isolate}
+.glass{position:absolute;inset:0;z-index:1;clip-path:circle(200px at 50% 50%);isolation:isolate}
 .collage{position:absolute;left:50%;top:50%;width:calc(100vw + 48px);height:calc(100svh + 48px);margin:calc(-50svh - 24px) 0 0 calc(-50vw - 24px);display:grid;grid-template-columns:1fr 1fr 1.35fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:8px;background:#0B0907;
   will-change:transform}
 .collage figure{margin:0;position:relative;overflow:hidden;background:#1a140f}
@@ -328,7 +328,7 @@ bdi.num{unicode-bidi:isolate;direction:ltr;font-variant-numeric:tabular-nums}
       <span class="name">רועי לולו</span>
       <span class="role">עיצוב שיער ואיפור · חיפה ותל אביב</span>
     </h1>
-    <img class="plane p-bulbs" src="assets/fg-bulbs.webp" width="1024" height="1536" alt="" aria-hidden="true">
+    <div class="plane p-bulbs" aria-hidden="true"><img src="assets/fg-bulbs.webp" width="1024" height="1536" alt=""></div>
     <img class="plane p-leaves" src="assets/fg-leaves.webp" width="1536" height="1024" alt="" aria-hidden="true">
     <div class="hero-act" data-sc-cue="0 0.46 0">
       <p class="where">שדרות מוריה 105, חיפה · מאז 2004</p>
@@ -552,7 +552,7 @@ bdi.num{unicode-bidi:isolate;direction:ltr;font-variant-numeric:tabular-nums}
 <script src="scrollcraft.js"></script>
 <script>ScrollCraft.mount(document.body);</script>
 <script>
-/* Page-only behaviour. The engine is untouched; this reads its --sc-p. */
+/* Page-only behaviour. Reads the engine's --sc-p. */
 (function () {
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var fine = matchMedia('(pointer: fine)').matches;
@@ -573,43 +573,56 @@ bdi.num{unicode-bidi:isolate;direction:ltr;font-variant-numeric:tabular-nums}
   /* The mirror: a reflection the size of a hand mirror grows into the whole
      room. Radius, collage zoom and label visibility all come from act progress. */
   var glass = mstage.querySelector('.glass'), collage = mstage.querySelector('.collage'), rim = mstage.querySelector('.rim');
-  var D = 0;
-  function drawMirror() {
-    var p = parseFloat(mirror.style.getPropertyValue('--sc-p')) || 0;
+  /* Drawn as a circle clip on a stage-sized glass with the collage scaled only
+     by its own zoom. Same geometry as a scaled disc around a counter-scaled
+     collage, without asking a phone to raster the collage at up to 6x. */
+  var lastRimo = '', lastLab = '';
+  function drawMirror(p) {
     var vw = innerWidth, vh = innerHeight;
     var e = reduce ? 1 : smooth(0.08, 0.62, p);
     var r0 = Math.min(vw, vh) * 0.19;
     var r1 = Math.hypot(vw, vh) / 2 + 60;
-    if (D !== Math.ceil(r1 * 2)) { D = Math.ceil(r1 * 2); mstage.style.setProperty('--D', D + 'px'); }
     var r = r0 + (r1 - r0) * e;
-    var s = r / (D / 2);
     var z0 = vw < 860 ? 1.1 : 1.22, z = z0 - (z0 - 1) * e;
-    glass.style.transform = 'scale(' + s.toFixed(5) + ')';
-    collage.style.transform = 'scale(' + (z / s).toFixed(5) + ') translate3d(' + (-mx * 22 / z).toFixed(2) + 'px,' + (-my * 14 / z).toFixed(2) + 'px,0)';
+    glass.style.clipPath = 'circle(' + r.toFixed(2) + 'px at 50% 50%)';
+    collage.style.transform = 'scale(' + z.toFixed(5) + ') translate3d(' + (-mx * 22 / z).toFixed(2) + 'px,' + (-my * 14 / z).toFixed(2) + 'px,0)';
     rim.style.transform = 'translate3d(' + (mx * 6).toFixed(2) + 'px,' + (my * 4).toFixed(2) + 'px,0) scale(' + (r * 2.3 / 1024).toFixed(5) + ')';
-    mstage.style.setProperty('--rimo', (1 - smooth(0.7, 1, e)).toFixed(3));
-    mstage.style.setProperty('--lab', smooth(0.62, 0.72, reduce ? 1 : p).toFixed(3));
+    var rimo = (1 - smooth(0.7, 1, e)).toFixed(3);
+    if (rimo !== lastRimo) { lastRimo = rimo; mstage.style.setProperty('--rimo', rimo); }
+    var lab = smooth(0.62, 0.72, reduce ? 1 : p).toFixed(3);
+    if (lab !== lastLab) { lastLab = lab; mstage.style.setProperty('--lab', lab); }
   }
 
-  var last = '';
+  /* Runs only while something can change (scroll, resize, the pointer easing),
+     instead of every frame forever, and never measures layout. Its scroll
+     listener is added after the engine's, so it draws in the same frame the
+     engine writes --sc-p rather than one frame behind. */
+  var last = '', lastMx = '', queued = false;
   function frame() {
+    queued = false;
     mx += (tx - mx) * 0.08; my += (ty - my) * 0.08;
-    var mr = mirror.getBoundingClientRect();
-    var near = mr.top < innerHeight * 2 && mr.bottom > -innerHeight;
-    var key = (near ? 'n' : 'f') + mx.toFixed(3) + my.toFixed(3) + mirror.style.getPropertyValue('--sc-p') + innerWidth + 'x' + innerHeight;
-    if (key !== last) {
-      last = key;
-      loft.style.setProperty('--mx', mx.toFixed(4));
-      if (near) drawMirror();
-    }
-    requestAnimationFrame(frame);
+    var mxs = mx.toFixed(4);
+    if (mxs !== lastMx) { lastMx = mxs; loft.style.setProperty('--mx', mxs); }
+    var ps = mirror.style.getPropertyValue('--sc-p');
+    var key = mx.toFixed(3) + my.toFixed(3) + ps + innerWidth + 'x' + innerHeight;
+    if (key !== last) { last = key; drawMirror(parseFloat(ps) || 0); }
+    if (Math.abs(tx - mx) > 0.0005 || Math.abs(ty - my) > 0.0005) schedule();
   }
-  requestAnimationFrame(frame);
+  function schedule() { if (!queued) { queued = true; requestAnimationFrame(frame); } }
+  addEventListener('scroll', schedule, { passive: true });
+  addEventListener('resize', schedule, { passive: true });
+  if (fine && !reduce) addEventListener('pointermove', schedule, { passive: true });
+  /* Fallback for --sc-p changes that come without a scroll (layout after fonts). */
+  if ('MutationObserver' in window) new MutationObserver(schedule).observe(mirror, { attributes: true, attributeFilter: ['style'] });
+  schedule();
 
-  /* Appointment card: mark the step the visitor is on. */
+  /* Appointment card: mark the step the visitor is on. The card only exists
+     above 1100px, so a phone skips the per-scroll measuring and hit-testing. */
   var links = Array.prototype.slice.call(document.querySelectorAll('.card a'));
   var ids = links.map(function (a) { return a.getAttribute('href').slice(1); });
+  var wide = matchMedia('(min-width: 1101px)');
   function mark() {
+    if (!wide.matches) return;
     var y = innerHeight * 0.5, cur = ids[0];
     ids.forEach(function (id) {
       var el = document.getElementById(id);
@@ -619,8 +632,9 @@ bdi.num{unicode-bidi:isolate;direction:ltr;font-variant-numeric:tabular-nums}
     var mid = document.elementFromPoint(40, innerHeight / 2);
     document.body.classList.toggle('on-paper', !!(mid && mid.closest('.paper')));
   }
-  var queued = false;
-  addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(function () { queued = false; mark(); }); } }, { passive: true });
+  var mq = false;
+  addEventListener('scroll', function () { if (!mq) { mq = true; requestAnimationFrame(function () { mq = false; mark(); }); } }, { passive: true });
+  if (wide.addEventListener) wide.addEventListener('change', mark); else if (wide.addListener) wide.addListener(mark);
   mark();
 })();
 </script>

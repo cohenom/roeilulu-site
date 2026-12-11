@@ -306,6 +306,20 @@
     var scrollEls = [];
     var vh = innerHeight, vw = innerWidth;
     var y = 0, needsLayout = true;
+    // Document heights and rail widths, cached. read() runs on every scroll
+    // frame right after the previous frame's style writes, so reading
+    // scrollHeight/scrollWidth there forces a full synchronous style + layout
+    // pass each frame, which is what makes a phone stutter. They only change
+    // on layout(), and a ResizeObserver catches anything else (fonts, an open
+    // <details>, late images).
+    var docScrollH = -1, bodyScrollH = -1, lastCanvas = '';
+    function measureSizes() {
+      docScrollH = document.documentElement.scrollHeight || 0;
+      bodyScrollH = document.body ? document.body.scrollHeight : docScrollH;
+      for (var i = 0; i < acts.length; i++) {
+        if (acts[i].rail) acts[i].railW = acts[i].rail.scrollWidth;
+      }
+    }
     var progressBar = root.querySelector('[data-sc-progress]');
     var docEl = document.documentElement;
 
@@ -641,6 +655,7 @@
         }
       });
 
+      measureSizes();
       needsLayout = false;
       read();
     }
@@ -849,7 +864,8 @@
       if (scDead) return;
       y = scrollY || pageYOffset;
       var driftA = null, driftB = null, driftT = 0;
-      var maxY = Math.max((document.documentElement.scrollHeight || 0) - vh, 1);
+      if (docScrollH < 0) measureSizes();
+      var maxY = Math.max(docScrollH - vh, 1);
 
       for (var i = 0; i < acts.length; i++) {
         var a = acts[i];
@@ -883,7 +899,10 @@
           a.vp = a.dwell ? dwell(vraw, a.dwell) : vraw;
         }
         a.live = (y > a.top - vh * 1.25) && (y < a.top + a.height + vh * 1.25);
-        a.el.style.setProperty('--sc-p', a.p.toFixed(4));
+        // Writing a custom property invalidates the style of the whole act
+        // subtree, so only write when the value actually moved.
+        var pStr = a.p.toFixed(4);
+        if (pStr !== a.pStr) { a.pStr = pStr; a.el.style.setProperty('--sc-p', pStr); }
 
         // Fetch earlier than we drive. A 1080p clip is megabytes, and a reader
         // who scrolls briskly will otherwise arrive at a stage that is still
@@ -898,10 +917,11 @@
 
         // horizontal rail
         if (a.rail) {
-          var over = a.rail.scrollWidth - vw;
+          var over = (a.railW || 0) - vw;
           if (over > 0) {
             var extra = over * (a.railExtra || 0);
-            a.rail.style.transform = 'translate3d(' + (-(over + extra) * a.p).toFixed(2) + 'px,0,0)';
+            var railT = 'translate3d(' + (-(over + extra) * a.p).toFixed(2) + 'px,0,0)';
+            if (railT !== a.railT) { a.railT = railT; a.rail.style.transform = railT; }
           }
         }
 
@@ -1009,12 +1029,15 @@
         if (D.act.raw >= 1) { driftA = D; driftB = D; driftT = 1; }
       }
       if (driftA) {
-        docEl.style.setProperty('--sc-canvas', mixColor(driftB.rgb, driftA.rgb, driftT));
+        // --sc-canvas lives on <html>: every write restyles the entire page.
+        var canvas = mixColor(driftB.rgb, driftA.rgb, driftT);
+        if (canvas !== lastCanvas) { lastCanvas = canvas; docEl.style.setProperty('--sc-canvas', canvas); }
       }
 
       if (progressBar) {
-        var max = Math.max(document.body.scrollHeight - vh, 1);
-        progressBar.style.transform = 'scaleX(' + clamp01(y / max).toFixed(4) + ')';
+        var max = Math.max(bodyScrollH - vh, 1);
+        var pb = 'scaleX(' + clamp01(y / max).toFixed(4) + ')';
+        if (pb !== progressBar.__scT) { progressBar.__scT = pb; progressBar.style.transform = pb; }
       }
     }
 
@@ -1230,6 +1253,18 @@
       });
     }
 
+    // Keep the cached sizes honest without measuring on the scroll path.
+    var sizeRO = null;
+    if ('ResizeObserver' in window) {
+      sizeRO = new ResizeObserver(function () {
+        if (scDead) return;
+        measureSizes();
+        if (!ticking) { ticking = true; requestAnimationFrame(function () { if (!scDead) read(); ticking = false; }); }
+      });
+      if (document.body) sizeRO.observe(document.body);
+      acts.forEach(function (a) { if (a.rail) sizeRO.observe(a.rail); });
+    }
+
     layout();
     initPointer();
     scTickFrame = requestAnimationFrame(tick);
@@ -1250,6 +1285,7 @@
       // Both observers, or every element they still watch stays reachable.
       if (io) { io.disconnect(); io = null; }
       if (cio) { cio.disconnect(); cio = null; }
+      if (sizeRO) { sizeRO.disconnect(); sizeRO = null; }
       // A blob URL is a document-lifetime reference to a whole decoded clip, so
       // an unreleased one is the largest thing a re-mount can leak. Detaching
       // the source needs the removeAttribute + load() pair: revoking alone
